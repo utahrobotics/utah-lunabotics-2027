@@ -26,6 +26,12 @@ embassy-futures = "0.1"
 cobs = { version = "0.5", default-features = false }
 embedded_common = { path = "../embedded_common", features = ["defmt"] }
 
+[features]
+# Bench testing only: sends all-zero sensor readings so lunabot-cu stays
+# connected before the analog inputs exist. Never flash this on the robot.
+placeholder-readings = []
+
+
 [profile.release]
 debug = true
 

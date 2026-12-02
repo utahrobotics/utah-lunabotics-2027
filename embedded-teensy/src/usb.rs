@@ -7,6 +7,7 @@ use critical_section::Mutex;
 use defmt::info;
 use embassy_sync::waitqueue::AtomicWaker;
 use embassy_time::Timer;
+use embedded_common::Actuator;
 use static_cell::StaticCell;
 use teensy4_bsp::interrupt;
 use teensy4_bsp::usbd::{BusAdapter, EndpointMemory, EndpointState, Instances, Speed};
@@ -25,6 +26,23 @@ pub struct Identity {
     pub manufacturer: &'static str,
     pub product: &'static str,
     pub serial_number: &'static str,
+}
+
+/// Stand-in for the Pico's `FaultDetector`, which reads a driver's FLT pin
+/// (active low). This one never reports a fault until the actuator-outputs
+/// stage wires up the real pins.
+pub struct FaultDetector {
+    pub which: Actuator,
+}
+
+impl FaultDetector {
+    pub fn new(which: Actuator) -> Self {
+        Self { which }
+    }
+
+    pub fn is_faulted(&self) -> bool {
+        false
+    }
 }
 
 /// The device isn't configured: it's unplugged, or  the host hasn't set it up yet
