@@ -1,8 +1,10 @@
 //! Structured firmware log records, forwarded to the host over USB.
 
+use core::fmt;
+
 use thiserror::Error;
 
-use crate::{ActuatorCommand, FaultMask, UsbWriteError, WireError};
+use crate::{ActuatorCommand, ActuatorSet, FaultMask, UsbWriteError, WireError};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, serde::Serialize, serde::Deserialize)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
@@ -23,6 +25,15 @@ pub enum Board {
     Secondary,
 }
 
+impl fmt::Display for Board {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::Prime => "prime",
+            Self::Secondary => "secondary",
+        })
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
 #[cfg_attr(feature = "defmt", derive(defmt::Format))]
 #[cfg_attr(feature = "std", derive(bincode::Encode, bincode::Decode))]
@@ -31,6 +42,12 @@ pub struct LogRecord<A> {
     pub level: Level,
     pub uptime_ms: u32,
     pub event: Event<A>,
+}
+
+impl<A: ActuatorSet + fmt::Debug> fmt::Display for LogRecord<A> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "[{} +{}ms] {}", self.board, self.uptime_ms, self.event)
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, serde::Serialize, serde::Deserialize)]
@@ -60,6 +77,62 @@ pub enum Event<A> {
     UartReadFailed { error: UartError },
     UartWriteFailed { error: UartError },
     LogsDropped { count: u16 },
+}
+
+impl<A: ActuatorSet + fmt::Debug> fmt::Display for Event<A> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Boot { protocol_version } => write!(f, "booted, protocol v{protocol_version}"),
+            Self::UsbConnected => f.write_str("USB host connected"),
+            Self::UsbDisconnected => f.write_str("USB host disconnected"),
+            Self::UsbWriteFailed { error } => write!(f, "USB write failed: {error}"),
+            Self::FrameEncodeFailed { error } => {
+                write!(f, "failed to encode outgoing frame: {error}")
+            }
+            Self::CommandReceived(command) => write!(f, "command received: {command:?}"),
+            Self::CommandDecodeFailed { error, frame_len } => write!(
+                f,
+                "failed to decode ActuatorCommand from {frame_len}-byte frame: {error}"
+            ),
+            Self::CommandIgnored { command, reason } => write!(f, "ignored {command:?}: {reason}"),
+            Self::AngleTargetSet { actuator, target_rad } => {
+                write!(f, "{actuator} angle target set to {target_rad} rad")
+            }
+            Self::AngleTargetReached { actuator, error_rad } => {
+                write!(f, "{actuator} reached angle target (error {error_rad} rad)")
+            }
+            Self::PidHalted { actuator, reason } => {
+                write!(f, "{actuator} PID halted, motor stopped: {reason}")
+            }
+            Self::DriverFaultRaised { faults } => write!(f, "motor driver fault raised: {faults}"),
+            Self::DriverFaultCleared { faults } => {
+                write!(f, "motor driver fault cleared: {faults}")
+            }
+            Self::SecondaryTimeout { seq, waited_ms } => write!(
+                f,
+                "secondary did not answer request #{seq} within {waited_ms} ms"
+            ),
+            Self::SecondaryLinkError { seq, error } => {
+                write!(f, "secondary UART link error on request #{seq}: {error}")
+            }
+            Self::SecondarySeqMismatch { expected, got } => write!(
+                f,
+                "discarded stale secondary response #{got} (waiting for #{expected})"
+            ),
+            Self::SecondaryRecovered { failed_requests } => write!(
+                f,
+                "secondary link recovered after {failed_requests} failed requests"
+            ),
+            Self::SampleFailed { channel, fault } => {
+                write!(f, "channel {channel} sample failed: {fault}")
+            }
+            Self::SampleRecovered { channel } => write!(f, "channel {channel} sampling recovered"),
+            Self::RequestRejected { error } => write!(f, "rejected request from prime: {error}"),
+            Self::UartReadFailed { error } => write!(f, "UART read failed: {error}"),
+            Self::UartWriteFailed { error } => write!(f, "UART write failed: {error}"),
+            Self::LogsDropped { count } => write!(f, "{count} log records dropped (queue full)"),
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Error, serde::Serialize, serde::Deserialize)]

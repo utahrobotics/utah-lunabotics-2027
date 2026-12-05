@@ -11,3 +11,4 @@ pub enum UsbWriteError {
     #[error("endpoint disabled (host detached)")]
     Disabled,
 }
+
