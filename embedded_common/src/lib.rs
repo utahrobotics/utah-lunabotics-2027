@@ -16,6 +16,9 @@ pub use codec::*;
 pub use log::*;
 pub use usb::*;
 
+/// Robot-specific types
+pub mod barbie;
+
 pub const PROTOCOL_VERSION: u16 = 2;
 
 /// Maximum decoded postcard frame length 
