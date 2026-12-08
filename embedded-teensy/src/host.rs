@@ -2,7 +2,8 @@ use defmt::{info, warn};
 use embassy_futures::select::{Either, select};
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::channel::Channel;
-use embedded_common::{Actuator, ActuatorCommand, Direction, MAX_MESSAGE_SIZE};
+use embedded_common::barbie::Actuator;
+use embedded_common::{ActuatorCommand, Direction, MAX_MESSAGE_SIZE};
 
 use crate::actuators::ActuatorDriver;
 use crate::actuators::FaultDetector;
