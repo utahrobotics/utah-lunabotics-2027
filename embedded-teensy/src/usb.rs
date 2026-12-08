@@ -7,7 +7,7 @@ use critical_section::Mutex;
 use defmt::info;
 use embassy_sync::waitqueue::AtomicWaker;
 use embassy_time::Timer;
-use embedded_common::Actuator;
+use embedded_common::barbie::Actuator;
 use static_cell::StaticCell;
 use teensy4_bsp::interrupt;
 use teensy4_bsp::usbd::{BusAdapter, EndpointMemory, EndpointState, Instances, Speed};

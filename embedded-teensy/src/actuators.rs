@@ -1,5 +1,6 @@
 use defmt::info;
-use embedded_common::{Actuator, Direction};
+use embedded_common::barbie::Actuator;
+use embedded_common::Direction;
 
 pub struct ActuatorDriver {
     pub which: Actuator,

@@ -3,7 +3,7 @@ use embassy_futures::select::{Either, select};
 use embassy_sync::blocking_mutex::raw::CriticalSectionRawMutex;
 use embassy_sync::channel::Channel;
 use embedded_common::barbie::Actuator;
-use embedded_common::{ActuatorCommand, Direction, MAX_MESSAGE_SIZE};
+use embedded_common::{ActuatorCommand, Direction};
 
 use crate::actuators::ActuatorDriver;
 use crate::actuators::FaultDetector;
@@ -22,6 +22,7 @@ pub async fn usb_rx_loop(
     actuators: &'static mut [ActuatorDriver; 4],
 ) {
     // sets the fan to high for the whole time
+    /* TODO: resolve MAX_MESSAGE_SIZE error post merge of embedded common changes
     actuators[3].drive(65530, Direction::Forward);
     let mut decoded_buf = [0u8; MAX_MESSAGE_SIZE];
     let mut encoded_buf = [0u8; PACKET_SIZE];
@@ -95,6 +96,7 @@ pub async fn usb_rx_loop(
             }
         }
     }
+    */
 }
 
 #[embassy_executor::task]

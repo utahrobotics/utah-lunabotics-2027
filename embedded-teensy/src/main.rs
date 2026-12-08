@@ -10,7 +10,7 @@ use actuators::ActuatorDriver;
 use defmt::{debug, info, warn};
 use embassy_executor::Spawner;
 use embassy_time::Timer;
-use embedded_common::Actuator;
+use embedded_common::barbie::Actuator;
 use static_cell::StaticCell;
 use teensy4_bsp::board;
 use teensy4_panic as _;
@@ -49,22 +49,24 @@ async fn main(spawner: Spawner) {
             vid: 0xc0de,
             pid: 0xcafe,
             manufacturer: "USR",
-            product: embedded_common::PRIME_PICO_SERIAL,
-            serial_number: embedded_common::PRIME_PICO_SERIAL,
+            product: embedded_common::barbie::PRIME_PICO_SERIAL,
+            serial_number: embedded_common::barbie::PRIME_PICO_SERIAL,
         },
     );
 
     // Stand-ins for now: they only log. The actuator-outputs stage swaps in the
     // real drivers. Same order as the Pico, so index 3 is the fan.
     static ACTUATORS: StaticCell<[ActuatorDriver; 4]> = StaticCell::new();
+    /* TODO: resolve Motor4 error post merge of embedded common changes
     let actuators = ACTUATORS.init([
         ActuatorDriver::new(Actuator::Bucket),
         ActuatorDriver::new(Actuator::Lift),
         ActuatorDriver::new(Actuator::Dumper),
         ActuatorDriver::new(Actuator::Motor4),
     ]);
+     */
     // The sending half, _usb_tx, goes to usb_tx_loop in the next substage.
-    spawner.spawn(host::usb_rx_loop(usb_rx, actuators)).unwrap();
+    // spawner.spawn(host::usb_rx_loop(usb_rx, actuators)).unwrap(); // TODO: resolve actuators error post merge of embedded common changes
     spawner.spawn(bootloader_watch()).unwrap();
 
     let led = board::led(&mut gpio2, pins.p13);
