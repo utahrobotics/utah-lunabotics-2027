@@ -28,23 +28,6 @@ pub struct Identity {
     pub serial_number: &'static str,
 }
 
-/// Stand-in for the Pico's `FaultDetector`, which reads a driver's FLT pin
-/// (active low). This one never reports a fault until the actuator-outputs
-/// stage wires up the real pins.
-pub struct FaultDetector {
-    pub which: Actuator,
-}
-
-impl FaultDetector {
-    pub fn new(which: Actuator) -> Self {
-        Self { which }
-    }
-
-    pub fn is_faulted(&self) -> bool {
-        false
-    }
-}
-
 /// The device isn't configured: it's unplugged, or  the host hasn't set it up yet
 #[derive(Debug, defmt::Format)]
 pub struct Disconnected;

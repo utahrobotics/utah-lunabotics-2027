@@ -5,6 +5,7 @@ use embassy_sync::channel::Channel;
 use embedded_common::{Actuator, ActuatorCommand, Direction, MAX_MESSAGE_SIZE};
 
 use crate::actuators::ActuatorDriver;
+use crate::actuators::FaultDetector;
 use crate::usb;
 
 /// One full-speed USB packet, as on the Pico.
@@ -93,4 +94,8 @@ pub async fn usb_rx_loop(
             }
         }
     }
+}
+
+#[embassy_executor::task]
+pub async fn usb_tx_loop(mut writer: usb::CdcSender, fault_detectors: &'static [FaultDetector; 3]) {
 }

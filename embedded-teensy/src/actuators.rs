@@ -22,3 +22,20 @@ impl ActuatorDriver {
         info!("[stand-in] {} sleep", self.which);
     }
 }
+
+/// Stand-in for the Pico's `FaultDetector`, which reads a driver's FLT pin
+/// (active low). This one never reports a fault until the actuator-outputs
+/// stage wires up the real pins.
+pub struct FaultDetector {
+    pub which: Actuator,
+}
+
+impl FaultDetector {
+    pub fn new(which: Actuator) -> Self {
+        Self { which }
+    }
+
+    pub fn is_faulted(&self) -> bool {
+        false
+    }
+}
