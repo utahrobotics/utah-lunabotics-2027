@@ -62,7 +62,6 @@ required-features = ["sim"]
 # copper
 cu29.workspace = true
 cu-bincode.workspace = true
-cu29-helpers.workspace = true
 cu29-export = { workspace = true, optional = true }
 # cu_cursiveconsolemon.workspace = true
 # cu-consolemon.workspace = true

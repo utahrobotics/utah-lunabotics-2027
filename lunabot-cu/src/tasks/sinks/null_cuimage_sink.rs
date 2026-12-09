@@ -43,7 +43,7 @@ pub mod implementation {
     impl Freezable for NullCuImageSink {}
 
     impl CuSinkTask for NullCuImageSink {
-        type Input<'m> = input_msg!('m, CuGstBuffer);
+        type Input = input_msg!(CuGstBuffer);
     
         type Resources<'r> = ();
     

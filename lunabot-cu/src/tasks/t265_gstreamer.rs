@@ -251,7 +251,7 @@ pub mod implementation {
     impl Freezable for T265Streamer {}
 
     impl CuSinkTask for T265Streamer {
-        type Input<'m> = input_msg!('m, CuImage<Vec<u8>>);
+        type Input = input_msg!(CuImage<Vec<u8>>);
         type Resources<'r> = ();
 
         fn new(_cfg: Option<&ComponentConfig>, _resources: Self::Resources<'_>) -> CuResult<Self> {

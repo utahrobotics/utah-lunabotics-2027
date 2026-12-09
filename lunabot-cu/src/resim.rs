@@ -14,7 +14,6 @@ pub mod utils;
 use crossbeam::atomic::AtomicCell;
 use cu29::prelude::*;
 use cu29_export::copperlists_reader;
-use cu29_helpers::basic_copper_setup;
 use nalgebra::{SMatrix, SVector};
 use rerun_viz::{Level, RECORDER};
 use robot_state::RobotState;
@@ -242,13 +241,16 @@ fn main() {
             // Create mock robot clock for simulation
             let (robot_clock, mut robot_clock_mock) = RobotClock::mock();
 
-            let copper_ctx = basic_copper_setup(
-                &PathBuf::from(&logger_path),
-                PREALLOCATED_STORAGE_SIZE,
-                true,
-                Some(robot_clock.clone()),
-            )
-            .expect("Failed to setup logger.");
+            // Removed in favor of updated pattern not using cu_helpers, but the new version is untested.
+            // let copper_ctx = basic_copper_setup(
+            //     &PathBuf::from(&logger_path),
+            //     PREALLOCATED_STORAGE_SIZE,
+            //     true,
+            //     Some(robot_clock.clone()),
+            // )
+            // .expect("Failed to setup logger.");
+
+            
 
             // uncomment to use with docker
             // rerun_viz::init_rerun(rerun_viz::RerunViz::Grpc(
@@ -279,11 +281,20 @@ fn main() {
             });
 
             println!("building application");
-            let mut application = LunabotApplicationBuilder::new()
+            
+            // let mut application = LunabotApplicationBuilder::new()
+            //     .with_sim_callback(&mut default_callback)
+            //     .with_context(&copper_ctx)
+            //     .build()
+            //     .expect("Failed to create application.");
+            
+            let mut application = LunabotApplication::builder()
+                .with_clock(robot_clock)
+                .with_log_path(&PathBuf::from(&logger_path), PREALLOCATED_STORAGE_SIZE).expect("Failed to add log path")
                 .with_sim_callback(&mut default_callback)
-                .with_context(&copper_ctx)
                 .build()
-                .expect("Failed to create application.");
+                .expect("Failed to create application.")
+            ;
 
             application
                 .start_all_tasks(&mut default_callback)
